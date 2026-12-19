@@ -244,12 +244,10 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => switchMainTab('mock')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-sm transition-colors ${
-                mainTab === 'mock'
-                  ? 'bg-[#1D5B8C] text-white'
-                  : 'text-[#314559] hover:bg-[#F4F8FB]'
-              }`}
+              disabled
+              aria-disabled="true"
+              title="Mock Tests are currently disabled"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-sm text-[#8FA1B3] bg-slate-100 cursor-not-allowed opacity-60"
             >
               <ClipboardCheck className="w-4 h-4" />
               <span>Mock Tests</span>
@@ -412,10 +410,10 @@ export function App() {
 
         <button
           type="button"
-          onClick={() => switchMainTab('mock')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
-            mainTab === 'mock' ? 'text-blue-600' : 'text-slate-500'
-          }`}
+          disabled
+          aria-disabled="true"
+          title="Mock Tests are currently disabled"
+          className="flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-400 bg-slate-50 cursor-not-allowed opacity-60"
         >
           <ClipboardCheck className="w-5 h-5" />
           <span>Mock Tests</span>
