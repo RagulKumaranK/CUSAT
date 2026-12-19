@@ -10,6 +10,12 @@ import type {
 } from './types';
 import { moduleMap, topicMap } from './utils/dataset';
 import { createInitialProgress, loadProgress, saveProgress } from './utils/storage';
+import {
+  getSavedSyncCode,
+  isCloudSyncConfigured,
+  pullProgressFromCloud,
+  pushProgressToCloud,
+} from './utils/cloudSync';
 import { HomeView } from './components/HomeView';
 import { ModuleView } from './components/ModuleView';
 import { TopicStudyView } from './components/TopicStudyView';
@@ -30,12 +36,30 @@ type SubView =
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const [syncCode, setSyncCode] = useState<string>(() => getSavedSyncCode());
   const [mainTab, setMainTab] = useState<MainTab>('learn');
   const [subView, setSubView] = useState<SubView>({ kind: 'home' });
 
+  // Pull latest cloud progress on load if Sync Code is set
+  useEffect(() => {
+    if (!syncCode || !isCloudSyncConfigured()) return;
+    pullProgressFromCloud(syncCode).then((res) => {
+      if (res.ok && res.data) {
+        setProgress(res.data);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-save locally and debounced auto-push to cloud
   useEffect(() => {
     saveProgress(progress);
-  }, [progress]);
+    if (!syncCode || !isCloudSyncConfigured()) return;
+    const timer = window.setTimeout(() => {
+      pushProgressToCloud(syncCode, progress);
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [progress, syncCode]);
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -360,6 +384,8 @@ export function App() {
             onOpenTopic={openTopic}
             onImportProgress={(imported) => setProgress(imported)}
             onResetProgress={() => setProgress(createInitialProgress())}
+            syncCode={syncCode}
+            onSyncCodeChange={setSyncCode}
           />
         )}
       </main>

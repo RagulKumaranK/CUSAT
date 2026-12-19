@@ -3,8 +3,10 @@ import {
   AlertCircle,
   Bookmark,
   BookOpen,
+  Cloud,
   Download,
   Play,
+  RefreshCw,
   Repeat,
   RotateCcw,
   Trash2,
@@ -13,6 +15,12 @@ import {
 import type { Question, UserProgress } from '../types';
 import { dataset, questionMap, topicMap } from '../utils/dataset';
 import { validateImportedProgress } from '../utils/storage';
+import {
+  isCloudSyncConfigured,
+  pullProgressFromCloud,
+  pushProgressToCloud,
+  saveSyncCode,
+} from '../utils/cloudSync';
 
 interface ProgressViewProps {
   progress: UserProgress;
@@ -21,6 +29,8 @@ interface ProgressViewProps {
   onOpenTopic: (topicId: string) => void;
   onImportProgress: (imported: UserProgress) => void;
   onResetProgress: () => void;
+  syncCode: string;
+  onSyncCodeChange: (code: string) => void;
 }
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
@@ -30,9 +40,46 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   onOpenTopic,
   onImportProgress,
   onResetProgress,
+  syncCode,
+  onSyncCodeChange,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importMessage, setImportMessage] = useState<string | null>(null);
+  const [codeInput, setCodeInput] = useState(syncCode);
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+
+  const cloudReady = isCloudSyncConfigured();
+
+  const handleConnectSync = async () => {
+    const clean = codeInput.trim().toLowerCase();
+    if (!clean) {
+      setSyncStatus('Please enter a Sync Code (for example: ragul2027).');
+      return;
+    }
+    setSyncing(true);
+    setSyncStatus('Connecting...');
+    const res = await pullProgressFromCloud(clean);
+    if (!res.ok) {
+      setSyncStatus(res.error || 'Could not connect.');
+      setSyncing(false);
+      return;
+    }
+    saveSyncCode(clean);
+    onSyncCodeChange(clean);
+    if (res.data) {
+      onImportProgress(res.data);
+      setSyncStatus(`Synced! Loaded progress for "${clean}".`);
+    } else {
+      const pushRes = await pushProgressToCloud(clean, progress);
+      setSyncStatus(
+        pushRes.ok
+          ? `Connected "${clean}" and saved current progress to cloud.`
+          : pushRes.error || 'Saved locally, cloud save failed.'
+      );
+    }
+    setSyncing(false);
+  };
 
   const completedTopicsCount = progress.completedTopics.length;
   const totalTopics = dataset.summary.study_topics;
@@ -338,6 +385,52 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           )}
         </section>
       </div>
+
+      {/* Cloud Sync Across Phones */}
+      <section className="bg-[#F6FAFD] border border-[#D4E3EF] rounded-2xl p-5">
+        <div className="flex items-center gap-2 mb-1">
+          <Cloud className="w-5 h-5 text-[#1D5B8C]" />
+          <h2 className="text-lg font-bold text-[#132238]">Auto-Sync Across Any Phone</h2>
+        </div>
+        <p className="text-sm text-[#4A5D73] mb-4">
+          Enter the same Sync Code on any phone to automatically share your completed topics,
+          scores, and bookmarks.
+        </p>
+
+        {!cloudReady ? (
+          <div className="bg-white border border-[#DCE4EC] rounded-xl p-3.5 text-xs sm:text-sm text-[#4A5D73]">
+            Cloud sync is ready in code — add <code>VITE_SUPABASE_URL</code> and{' '}
+            <code>VITE_SUPABASE_ANON_KEY</code> in your Vercel Environment Variables to activate it.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value)}
+                placeholder="Enter a Sync Code (e.g. ragul2027)"
+                className="flex-1 rounded-xl border border-[#CBD6E2] bg-white px-4 py-2.5 text-base"
+              />
+              <button
+                type="button"
+                disabled={syncing}
+                onClick={handleConnectSync}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D5B8C] hover:bg-[#174A73] text-white font-semibold text-sm disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+                <span>{syncCode ? 'Sync Now' : 'Connect & Sync'}</span>
+              </button>
+            </div>
+            {syncCode && (
+              <p className="text-xs text-[#18794E] font-semibold">
+                Active Sync Code: <code>{syncCode}</code> (auto-syncing changes)
+              </p>
+            )}
+            {syncStatus && <p className="text-xs text-[#1D5B8C] font-medium">{syncStatus}</p>}
+          </div>
+        )}
+      </section>
 
       {/* Export / Import for Device Migration */}
       <section className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
