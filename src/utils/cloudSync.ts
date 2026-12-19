@@ -32,11 +32,15 @@ export function saveSyncCode(code: string): void {
 
 function getHeaders(): Record<string, string> {
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
-  return {
+  const headers: Record<string, string> = {
     apikey: key,
-    Authorization: `Bearer ${key}`,
     'Content-Type': 'application/json',
   };
+  // New sb_publishable_ keys use apikey only; legacy JWT anon keys also use Bearer
+  if (!key.startsWith('sb_publishable_')) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
 }
 
 export async function pullProgressFromCloud(
