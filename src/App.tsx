@@ -390,6 +390,11 @@ export function App() {
         )}
       </main>
 
+      {/* Subtle Footer */}
+      <footer className="max-w-5xl w-full mx-auto px-4 pb-20 sm:pb-6 pt-2 text-center text-xs text-[#6B7D90]">
+        Created by <span className="font-semibold text-[#314559]">Ragul Kumaran K</span>
+      </footer>
+
       {/* Mobile-First Bottom Navigation (3 main options) */}
       <nav
         className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-3 h-16"
