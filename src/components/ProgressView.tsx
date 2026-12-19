@@ -50,6 +50,9 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   const [codeInput, setCodeInput] = useState(syncCode);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetError, setResetError] = useState<string | null>(null);
 
   const cloudReady = isCloudSyncConfigured();
 
@@ -491,9 +494,9 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           <button
             type="button"
             onClick={() => {
-              if (window.confirm('Reset all saved progress, scores, and bookmarks?')) {
-                onResetProgress();
-              }
+              setShowResetConfirm((v) => !v);
+              setResetPassword('');
+              setResetError(null);
             }}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-sm ml-auto"
           >
@@ -501,6 +504,54 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             <span>Reset Progress</span>
           </button>
         </div>
+
+        {showResetConfirm && (
+          <div className="mt-4 p-4 rounded-xl bg-white border border-rose-200 space-y-3">
+            <p className="text-sm font-semibold text-rose-700">
+              Enter password to reset all progress, scores, and bookmarks:
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="password"
+                value={resetPassword}
+                onChange={(e) => {
+                  setResetPassword(e.target.value);
+                  setResetError(null);
+                }}
+                placeholder="Enter password"
+                className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-base"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (resetPassword.trim() === '12345') {
+                    onResetProgress();
+                    setShowResetConfirm(false);
+                    setResetPassword('');
+                    setResetError(null);
+                  } else {
+                    setResetError('Incorrect password. Progress was not reset.');
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm"
+              >
+                Confirm Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowResetConfirm(false);
+                  setResetPassword('');
+                  setResetError(null);
+                }}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm"
+              >
+                Cancel
+              </button>
+            </div>
+            {resetError && <p className="text-xs font-medium text-rose-600">{resetError}</p>}
+          </div>
+        )}
 
         {importMessage && (
           <p className="mt-3 text-sm font-medium text-blue-700 flex items-center gap-1.5">

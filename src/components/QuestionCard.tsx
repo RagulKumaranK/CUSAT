@@ -194,6 +194,20 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         </div>
       )}
 
+      {/* Feedback for unverified historical questions when user selects an option */}
+      {!isScorable && selectedOption && (
+        <div className="mt-4 p-4 rounded-xl border bg-amber-50 border-amber-200 text-sm text-amber-900">
+          <p className="font-semibold">
+            You selected Option {selectedOption} — Answer Verification Required
+          </p>
+          <p className="text-xs text-amber-800 mt-1">
+            No official CUSAT answer key was extracted for this {question.year ?? 'older'} paper,
+            so it cannot be automatically marked right or wrong. Please verify against your study
+            notes or textbooks.
+          </p>
+        </div>
+      )}
+
       {/* Optional unverified inferred hint */}
       {!isScorable && question.inferred_answer && (
         <div className="mt-4">
