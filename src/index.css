@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -6,6 +7,11 @@
     color: #132238;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     line-height: 1.6;
+  }
+
+  html.dark body {
+    background-color: #0b1220;
+    color: #e6edf6;
   }
 
   h1, .font-editorial {
@@ -16,4 +22,141 @@
   button {
     cursor: pointer;
   }
+}
+
+/* Cohesive dark theme surface, text, and border mapping across all views */
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #111b2e !important;
+}
+
+html.dark .bg-gradient-to-br,
+html.dark .bg-gradient-to-r,
+html.dark .bg-gradient-to-b {
+  background-image: none !important;
+  background-color: #132238 !important;
+}
+
+html.dark .bg-\[\#F6FAFD\],
+html.dark .bg-\[\#F4F8FB\],
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-100 {
+  background-color: #162238 !important;
+}
+
+html.dark .bg-\[\#EEF3F7\],
+html.dark .bg-slate-200 {
+  background-color: #24334d !important;
+}
+
+html.dark .bg-\[\#FFF8EB\],
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/60 {
+  background-color: #292112 !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/60,
+html.dark .bg-blue-50\/70,
+html.dark .bg-blue-100 {
+  background-color: #132844 !important;
+}
+
+html.dark .bg-\[\#EEFBF3\],
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-100 {
+  background-color: #102a22 !important;
+}
+
+html.dark .bg-rose-50 {
+  background-color: #2f151d !important;
+}
+
+html.dark .text-\[\#132238\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #edf2f9 !important;
+}
+
+html.dark .text-\[\#314559\],
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-\[\#4A5D73\],
+html.dark .text-\[\#55697E\],
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-\[\#1D5B8C\],
+html.dark .text-blue-700,
+html.dark .text-blue-800,
+html.dark .text-blue-900,
+html.dark .text-blue-950 {
+  color: #7cc4fa !important;
+}
+
+html.dark .text-\[\#18794E\],
+html.dark .text-\[\#14643F\],
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900,
+html.dark .text-emerald-950 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-950,
+html.dark .text-\[\#6B5B3E\] {
+  color: #fcd34d !important;
+}
+
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-950 {
+  color: #fda4af !important;
+}
+
+html.dark .border-\[\#DCE4EC\],
+html.dark .border-\[\#D4E3EF\],
+html.dark .border-\[\#DCE8F2\],
+html.dark .border-\[\#CBE0EF\],
+html.dark .border-\[\#CBD6E2\],
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: #263652 !important;
+}
+
+html.dark .border-blue-200 {
+  border-color: #25466e !important;
+}
+
+html.dark .border-emerald-200,
+html.dark .border-\[\#BDE5CC\] {
+  border-color: #1e4d3c !important;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: #5a4319 !important;
+}
+
+html.dark .border-rose-200 {
+  border-color: #662533 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a !important;
+  color: #edf2f9 !important;
+  border-color: #334155 !important;
 }

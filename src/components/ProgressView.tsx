@@ -5,6 +5,7 @@ import {
   BookOpen,
   Cloud,
   Download,
+  Flame,
   Play,
   RefreshCw,
   Repeat,
@@ -21,6 +22,7 @@ import {
   pushProgressToCloud,
   saveSyncCode,
 } from '../utils/cloudSync';
+import { StudyCalendar } from './StudyCalendar';
 
 interface ProgressViewProps {
   progress: UserProgress;
@@ -188,6 +190,17 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           </div>
         </div>
 
+        <div className="mt-3 flex flex-wrap items-center gap-3 bg-white rounded-xl px-4 py-3 border border-slate-200">
+          <Flame className="w-5 h-5 text-amber-500 fill-amber-500 shrink-0" />
+          <span className="text-sm font-semibold text-slate-900">
+            Daily Streak: {progress.currentStreak || 1}{' '}
+            {(progress.currentStreak || 1) === 1 ? 'Day' : 'Days'}
+          </span>
+          <span className="text-xs text-slate-500">
+            (Best: {progress.longestStreak || 1} days)
+          </span>
+        </div>
+
         {/* Configurable Learning Mastery Target */}
         <div className="mt-5 pt-4 border-t border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -212,6 +225,13 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Study Streak Calendar */}
+      <StudyCalendar
+        activeDates={progress.activeDates || []}
+        currentStreak={progress.currentStreak || 1}
+        longestStreak={progress.longestStreak || 1}
+      />
 
       {/* Personal Revision Section */}
       <section className="space-y-3">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, BookOpen, ClipboardCheck, GraduationCap } from 'lucide-react';
+import { BarChart3, BookOpen, ClipboardCheck, GraduationCap, Moon, Sun } from 'lucide-react';
 import type {
   MockExamAttempt,
   MockExamConfig,
@@ -9,7 +9,12 @@ import type {
   UserProgress,
 } from './types';
 import { moduleMap, topicMap } from './utils/dataset';
-import { createInitialProgress, loadProgress, saveProgress } from './utils/storage';
+import {
+  createInitialProgress,
+  loadProgress,
+  saveProgress,
+  updateDailyStreak,
+} from './utils/storage';
 import {
   getSavedSyncCode,
   isCloudSyncConfigured,
@@ -35,17 +40,34 @@ type SubView =
   | { kind: 'custom_practice'; title: string; questions: Question[] };
 
 export function App() {
-  const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const [progress, setProgress] = useState<UserProgress>(() => updateDailyStreak(loadProgress()));
   const [syncCode, setSyncCode] = useState<string>(() => getSavedSyncCode());
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('cusat_prep_2027_theme');
+      return saved ? saved === 'dark' : true;
+    } catch {
+      return true;
+    }
+  });
   const [mainTab, setMainTab] = useState<MainTab>('learn');
   const [subView, setSubView] = useState<SubView>({ kind: 'home' });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      localStorage.setItem('cusat_prep_2027_theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [darkMode]);
 
   // Pull latest cloud progress on load if Sync Code is set
   useEffect(() => {
     if (!syncCode || !isCloudSyncConfigured()) return;
     pullProgressFromCloud(syncCode).then((res) => {
       if (res.ok && res.data) {
-        setProgress(res.data);
+        setProgress(updateDailyStreak(res.data));
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -266,6 +288,16 @@ export function App() {
               <span>My Progress</span>
             </button>
           </nav>
+
+          <button
+            type="button"
+            onClick={() => setDarkMode((d) => !d)}
+            aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={darkMode ? 'Light Theme' : 'Dark Theme'}
+            className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#DCE4EC] bg-white text-[#314559] hover:bg-[#F4F8FB] transition-colors shrink-0"
+          >
+            {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          </button>
         </div>
       </header>
 

@@ -1,4 +1,5 @@
 import type { MockExamConfig, UserProgress } from '../types';
+import { getLocalDateString } from '../data/dailyQuotes';
 
 const STORAGE_KEY = 'cusat_prep_2027_progress_v1';
 
@@ -10,9 +11,14 @@ export const DEFAULT_MOCK_CONFIG: MockExamConfig = {
 };
 
 export function createInitialProgress(): UserProgress {
+  const today = getLocalDateString();
   return {
     version: 1,
     masteryTarget: 70,
+    currentStreak: 1,
+    longestStreak: 1,
+    lastActiveDate: today,
+    activeDates: [today],
     completedTopics: [],
     lastVisitedTopicId: null,
     lastVisitedModuleId: null,
@@ -25,6 +31,38 @@ export function createInitialProgress(): UserProgress {
     moduleTestHistory: {},
     mockExamHistory: [],
     mockConfig: { ...DEFAULT_MOCK_CONFIG },
+  };
+}
+
+export function updateDailyStreak(progress: UserProgress): UserProgress {
+  const today = getLocalDateString();
+  const existingDates = Array.isArray(progress.activeDates) ? progress.activeDates : [];
+  const activeDates = existingDates.includes(today) ? existingDates : [...existingDates, today];
+
+  if (progress.lastActiveDate === today) {
+    if ((progress.currentStreak || 0) >= 1 && existingDates.includes(today)) return progress;
+    return {
+      ...progress,
+      currentStreak: Math.max(1, progress.currentStreak || 0),
+      longestStreak: Math.max(1, progress.longestStreak || 0),
+      activeDates,
+    };
+  }
+
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = getLocalDateString(yesterdayDate);
+
+  const nextStreak =
+    progress.lastActiveDate === yesterday ? (progress.currentStreak || 0) + 1 : 1;
+  const nextLongest = Math.max(nextStreak, progress.longestStreak || 0);
+
+  return {
+    ...progress,
+    currentStreak: nextStreak,
+    longestStreak: nextLongest,
+    lastActiveDate: today,
+    activeDates,
   };
 }
 
@@ -42,6 +80,7 @@ export function loadProgress(): UserProgress {
         ...(parsed.mockConfig || {}),
       },
       completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+      activeDates: Array.isArray(parsed.activeDates) ? parsed.activeDates : [],
       bookmarkedQuestionIds: Array.isArray(parsed.bookmarkedQuestionIds)
         ? parsed.bookmarkedQuestionIds
         : [],

@@ -207,6 +207,10 @@ export interface MockExamAttempt {
 export interface UserProgress {
   version: number;
   masteryTarget: number; // default 70
+  currentStreak: number;
+  longestStreak: number;
+  lastActiveDate: string | null;
+  activeDates: string[];
   completedTopics: string[];
   lastVisitedTopicId: string | null;
   lastVisitedModuleId: string | null;
